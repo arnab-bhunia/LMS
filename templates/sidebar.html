@@ -1,0 +1,90 @@
+<nav id="sidebar" class="d-flex flex-column flex-shrink-0">
+    
+<div id="sidebarSearchWrap" style="margin-top: 0px; border-radius:0px;">
+  <div class="input-group input-group-sm"style="height:35px;">
+    <span class="input-group-text bg-white border-1 rounded-0" style="background-color: #dee2e6 !important;">
+      <i class="bi bi-search"></i>
+    </span>
+    <input id="sidebarSearch" type="text" class="form-control rounded-0" placeholder="Search menu..." style="background-color: #f7f7f7ff;">
+  </div>
+</div>
+
+    <div class="d-flex align-items-center mb-0">
+         <button id="sidebarToggle" class="btn btn-sm ms-2 mt-3" style="color:white; border: 1px solid #444e5eff; border-radius: 0px;">
+      <i class="bi bi-list"></i>
+    </button>
+    </div>
+
+    <hr class="text-secondary">
+    <ul class="nav nav-pills flex-column mb-auto" id="sidebarMenu" role="menu">
+        <li class="nav-item" role="none">
+            <a href="#" class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" data-bs-toggle="collapse" data-bs-target="#dashboardSubmenu" aria-expanded="false" title="Dashboards" data-bs-placement="right">
+                <div class="d-flex align-items-center"><i class="bi bi-house-door-fill me-3"></i><span>Dashboards</span></div>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <ul class="collapse ps-2 submenu" id="dashboardSubmenu" data-bs-parent="#sidebarMenu">
+                <li><a href="/facultydashboard">My Dashboard</a></li>
+            </ul>
+        </li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="Academics"><i class="bi bi-journal-bookmark-fill me-3"></i><span>Academics</span></a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="Exam"><i class="bi bi-pencil-square me-3"></i><span>Exam</span></a></li>
+        <li class="nav-item">
+            <a href="#" class="nav-link d-flex align-items-center justify-content-between dropdown-toggle" data-bs-toggle="collapse" data-bs-target="#coeSubmenu" aria-expanded="false" title="Center of Excellence">
+               <div class="d-flex align-items-center"><i class="bi bi-award-fill me-3"></i><span>COE</span></div>
+               <i class="bi bi-chevron-down small"></i>
+            </a>
+             <ul class="collapse ps-2 submenu" id="coeSubmenu" data-bs-parent="#sidebarMenu">
+                <li><a href="{{ url_for('coe_coordinator') }}">CoE Details</a></li>
+                <li><a href="{{ url_for('coe_results_page') }}">CoE Result</a></li>
+              <!--  <li><a href="{{ url_for('coe_analysis') }}">CoE Analysis</a></li>-->
+                <li><a href="{{ url_for('coe_reenroll') }}">Re-Enroll Students</a></li>
+            </ul>
+        </li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="Mentoring"><i class="bi bi-lightbulb-fill me-3"></i><span>Mentoring</span></a></li>
+        <li class="nav-item"><a href="student_faculty_approve_leave.html" class="nav-link d-flex align-items-center" title="Student's Leave"><i class="bi bi-calendar-check-fill me-3"></i><span>Student's Leave</span></a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="Resignation"><i class="bi bi-door-open-fill me-3"></i><span>Resignation</span></a></li>
+        <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="User Profile"><i class="bi bi-person-fill-gear me-3"></i><span>User Profile</span></a></li>
+         <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center" title="User Profile"><i class="bi bi-exclamation-octagon me-3"></i><span>Lost and Found</span></a></li>
+      </ul>
+    <hr class="text-secondary">
+     <div id="sidebarOverlay" hidden></div>
+    <div class="text-center small brand-text">
+        &copy; 2025 Parul University
+    </div>
+</nav>
+<script>
+     document.getElementById('sidebarToggle').addEventListener('click', (e) => {
+        e.preventDefault();
+        const sidebar = document.getElementById('sidebar');
+
+        if (window.innerWidth < 992) {
+            // Mobile: show/hide sidebar
+            sidebar.classList.toggle('active');
+        } else {
+            // Desktop: minimize/restore sidebar
+            document.body.classList.toggle('sidebar-minimized');
+        }
+    });
+
+
+    document.getElementById('sidebarSearch').addEventListener('input', function() {
+  const filter = this.value.toLowerCase();
+  const items = document.querySelectorAll('#sidebarMenu .nav-item');
+
+  items.forEach(item => {
+    const text = item.textContent.toLowerCase();
+    if (text.includes(filter)) {
+      item.style.display = '';
+      // Optionally expand parent submenu if hidden
+      const submenu = item.querySelector('.collapse');
+      if (submenu) {
+        const bsCollapse = bootstrap.Collapse.getOrCreateInstance(submenu);
+        bsCollapse.show();
+      }
+    } else {
+      item.style.display = 'none';
+    }
+  });
+});
+
+</script>

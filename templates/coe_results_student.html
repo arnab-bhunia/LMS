@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Results</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style>
+    body {
+      background-color: #f6f6f6ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 15px;
+      color: #333;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .navbar-nav .nav-link {
+      color: #eee !important;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .navbar-dark .navbar-nav .nav-link.active,
+    .navbar-dark .navbar-nav .nav-link:hover {
+      color: #fff !important;
+      background-color: #48565c !important;
+      border-radius: 0 0 5px 5px;
+      font-weight: 600;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-family: 'Segoe UI', Verdana, Geneva, Tahoma, sans-serif;
+      user-select: none;
+      font-size: 22px;
+      color: #222 !important;
+      margin-right: 2rem;
+    }
+
+    .navbar-brand span {
+      color: #d32f2f;
+      font-weight: 700;
+    }
+
+
+
+    /* Parul University logo container */
+    .logo-container {
+      max-width: 160px;
+      height: 50px;
+      margin-right: 10px;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+    }
+
+    /* Profile user info top right */
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #777;
+      font-weight: 400;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    .profile-info strong {
+      color: #138496;
+      font-weight: 600;
+    }
+
+    .profile-info img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #138496;
+      object-fit: cover;
+    }
+
+    /* Dropdown menu that appears below Other with subtle shading */
+    .dropdown-menu {
+      background-color: #4e5f6f;
+      border: none;
+      box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.35);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .dropdown-menu a {
+      color: #cdd4dc !important;
+      padding: 8px 16px;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: #687b8a !important;
+      color: #fff !important;
+    }
+</style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg bg-white px-3 shadow-sm">
+    <div class="container-fluid d-flex align-items-center">
+      <a id="ctl00_hlLogo" title="Logo" href="StudentDashboard.aspx"><img id="ctl00_imgLogo" alt="logo"
+          src="https://ums.paruluniversity.ac.in/U111/University/University/Logo/UniLogoSquare_1.png"
+          style="border-width:0px;max-height: 75px" class=""></a>
+      <div class="ms-auto profile-info" aria-label="User profile information">
+        <img
+          src="data:image/jpeg;base64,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"
+          onerror="this.onerror=null;this.src='https://pbs.twimg.com/profile_images/1383075151206445057/Mgpr5-fg_400x400.jpg';"
+          alt="Profile picture">
+        <span>Hi, <strong>{{name}}</strong></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Navigation tabs below with dropdowns -->
+  <nav class="navbar navbar-expand-lg navbar-dark  shadow-sm" aria-label="Primary navigation" style="background-color: #34495e;">
+    <div class="container-fluid px-3">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTabs"
+        aria-controls="navbarTabs" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarTabs">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" aria-current="page" href="/studentdashboard" tabindex="0">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="timetableDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-calendar-week"></i> Timetable
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="timetableDropdown">
+              <li><a class="dropdown-item" href="#">View Timetable</a></li>
+              <li><a class="dropdown-item" href="#">Attendance</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="examDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-journal-check"></i> Exam
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="examDropdown">
+              <li><a class="dropdown-item" href="#">Admit Card</a></li>
+              <li><a class="dropdown-item" href="#">Result</a></li>
+              <li><a class="dropdown-item" href="#">Supplementary Exam Fees</a></li>
+              <li><a class="dropdown-item" href="#">Convocation Registration</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="hostelDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-house-door"></i> Hostel
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="hostelDropdown">
+              <li><a class="dropdown-item" href="#">Pay hostel Fees</a></li>
+              <li><a class="dropdown-item" href="#">Hostel</a></li>
+              <li><a class="dropdown-item" href="#">Gate Pass List</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="feeDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-wallet2"></i> Fee
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="feeDropdown">
+              <li><a class="dropdown-item" href="#">Pay Fees</a></li>
+              <li><a class="dropdown-item" href="#">Fee Details</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="otherDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-gear"></i> Other
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="otherDropdown">
+              <li><a class="dropdown-item" href="#">Credit Transfer Application</a></li>
+              <li><a class="dropdown-item" href="#">Document Requisition</a></li>
+              <li><a class="dropdown-item" href="lost_and_found.html">Campus Lost and Found</a></li>
+              <li><a class="dropdown-item" href="complaint.html">Decentralized Complaint management system</a></li>
+
+              <li><a class="dropdown-item" href="studentLeave.html">Apply for Leave</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" tabindex="0">
+              <i class="bi bi-chat-left-text"></i> Feedback
+            </a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="feeDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false" tabindex="0">
+              <i class="bi bi-mortarboard-fill"></i> CoE
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="feeDropdown">
+              <li><a class="dropdown-item" href="/studentdashboard/coe/student/dashboard">CoE Dashboard</a></li>
+              <li><a class="dropdown-item" href="/coe/student/results">CoE Result</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="#" tabindex="0">
+              <i class="bi bi-door-open"></i> Apply for Leave
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+   <h3 class="mb-4">
+  Result <span style="color: #ccc;">{{ name }}</span>
+</h3>
+
+
+    <div class="examname shadow-sm bg-white rounded-0 border-0" style="padding-top:10px;padding-bottom:10px;padding-right:20px;padding-left:20px;">
+        <div class="heading" style="border-bottom: 1px solid #ccc; padding-bottom:10px; margin-bottom: 25px; color: #16a085; font-size: 22px;">
+            <i class="fa fa-cogs font-green-sharp"></i><strong class="mb-4" > SEARCH YOUR RESULT </strong>
+        </div>
+    <!-- Exam Select Form -->
+    <form method="POST" class="mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <select name="exam_id" class="form-select rounded-0"  required>
+            <option value="">-- Select Exam --</option>
+  {% for exam in exams %}
+    <option value="{{ exam.examId }}"
+      {% if selected_exam and selected_exam.examId == exam.examId %}selected{% endif %}>
+      Exam ID: {{ exam.examId }}
+    </option>
+  {% else %}
+    <option value="">No result declared</option>
+  {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-primary rounded-0" style="background-color:#107ab7ed; border:none">
+            <i class="bi bi-stars custom-icon"></i> Show Result
+          </button>
+        </div>
+      </div>
+    </form>
+</div>
+
+    <!-- Result Display -->
+    {% if student_result %}
+      <div class="card shadow-sm mt-4">
+        <div class="card-body">
+          <h5 class="card-title">Result for Exam ID: {{ selected_exam.examId }}</h5>
+          <p><strong>Obtained Marks:</strong> {{ student_result.obtainedMarks }}</p>
+          <p><strong>Status:</strong>
+
+          </p>
+        </div>
+      </div>
+    {% elif selected_exam %}
+      <div class="alert alert-warning mt-3">
+        Result not found for your enrollment in this exam.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+    

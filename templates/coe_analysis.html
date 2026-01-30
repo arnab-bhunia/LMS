@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Principal Dashboard - CoE</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+
+<div class="container my-4">
+  <h1 class="text-center mb-4">Principal Dashboard - Center of Excellence</h1>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 text-center">
+    <div class="col-md-2 col-6">
+      <div class="card shadow-sm p-3">
+        <h6>Total Courses</h6>
+        <h3 id="totalCourses">0</h3>
+      </div>
+    </div>
+    <div class="col-md-2 col-6">
+      <div class="card shadow-sm p-3">
+        <h6>Active Students</h6>
+        <h3 id="activeStudents">0</h3>
+      </div>
+    </div>
+    <div class="col-md-2 col-6">
+      <div class="card shadow-sm p-3">
+        <h6>Unenrolled Students</h6>
+        <h3 id="unenrolledStudents">0</h3>
+      </div>
+    </div>
+    <div class="col-md-2 col-6">
+      <div class="card shadow-sm p-3">
+        <h6>Total Trainings</h6>
+        <h3 id="totalTrainings">0</h3>
+      </div>
+    </div>
+    <div class="col-md-2 col-6">
+      <div class="card shadow-sm p-3">
+        <h6>Total Exams</h6>
+        <h3 id="totalExams">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mt-4">
+    <div class="col-lg-6">
+      <div class="card p-3 shadow-sm">
+        <h6>Enrollment Count per Course</h6>
+        <canvas id="enrollmentBar"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3 shadow-sm">
+        <h6>Top 5 Most Enrolled Courses</h6>
+        <canvas id="topCoursesPie"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-3 shadow-sm">
+        <h6>Department-wise Enrollment</h6>
+        <canvas id="departmentBar"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let enrollmentBarChart, topCoursesPieChart, departmentBarChart;
+
+function initCharts() {
+  const ctx1 = document.getElementById('enrollmentBar').getContext('2d');
+  enrollmentBarChart = new Chart(ctx1, {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Enrollments', data: [], backgroundColor: '#007bff' }] },
+    options: { responsive: true }
+  });
+
+  const ctx2 = document.getElementById('topCoursesPie').getContext('2d');
+  topCoursesPieChart = new Chart(ctx2, {
+    type: 'pie',
+    data: { labels: [], datasets: [{ data: [], backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#17a2b8'] }] },
+    options: { responsive: true }
+  });
+
+  const ctx3 = document.getElementById('departmentBar').getContext('2d');
+  departmentBarChart = new Chart(ctx3, {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Department Enrollments', data: [], backgroundColor: '#28a745' }] },
+    options: { responsive: true }
+  });
+}
+
+async function loadDashboardData() {
+  try {
+    const res = await fetch("/api/coe/principal-dashboard");
+    if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+    const data = await res.json();
+
+    // KPI Cards
+    document.getElementById("totalCourses").innerText = data.totalCourses;
+    document.getElementById("activeStudents").innerText = data.activeStudents;
+    document.getElementById("unenrolledStudents").innerText = data.unenrolledStudents;
+    document.getElementById("totalTrainings").innerText = data.totalTrainings;
+    document.getElementById("totalExams").innerText = data.totalExams;
+
+    // Enrollment per Course Bar Chart
+    enrollmentBarChart.data.labels = data.enrollmentsPerCourse.map(c => c.course);
+    enrollmentBarChart.data.datasets[0].data = data.enrollmentsPerCourse.map(c => c.count);
+    enrollmentBarChart.update();
+
+    // Top 5 Courses Pie Chart
+    topCoursesPieChart.data.labels = data.top5Courses.map(c => c.course);
+    topCoursesPieChart.data.datasets[0].data = data.top5Courses.map(c => c.count);
+    topCoursesPieChart.update();
+
+    // Department-wise Bar Chart
+    departmentBarChart.data.labels = data.departmentWise.map(d => d.department);
+    departmentBarChart.data.datasets[0].data = data.departmentWise.map(d => d.count);
+    departmentBarChart.update();
+  } catch (error) {
+    console.error("Error loading dashboard data:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initCharts();
+  loadDashboardData();
+});
+</script>
+
+</body>
+</html>

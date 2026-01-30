@@ -1,0 +1,610 @@
+
+  {% block head %}
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+       body {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .profile-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #3498db;
+            margin: 0 auto 8px auto;
+            display: block;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+        }
+
+        .progress-bar {
+            background-color: #16a085;
+        }
+
+        /* Tab nav small styling */
+        .nav-tabs .nav-link {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .nav-tabs .nav-link.active {
+            font-weight: 700;
+            color: #16a085;
+            border-color: #16a085 #16a085 transparent;
+        }
+
+        .tooltip-inner {
+            background-color: #16a085;
+        }
+
+        /* Custom scrollbar for quick links list */
+        #quickLinksList {
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        #quickLinksList::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #quickLinksList::-webkit-scrollbar-thumb {
+            background-color: #16a085;
+            border-radius: 10px;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 991.98px) {
+            #sidebar {
+                max-width: 100%;
+                min-width: 100%;
+                height: auto;
+                position: relative;
+                z-index: 1030;
+            }
+
+            #sidebar.collapsed {
+                display: none;
+            }
+
+            #contentArea {
+                padding: 0 rem;
+            }
+        }
+.container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+
+
+.main-content {
+    flex: 1; /* Takes the remaining space */
+    padding: 10px;
+}
+
+.card {
+    box-sizing: border-box;
+    flex: 1 1 calc(50% - 20px); /* Responsive card */
+    margin: 10px;
+}
+
+img.rounded-circle {
+  width: 24px;       /* small size */
+  height: 24px;      /* keep it square */
+  border-radius: 50%; /* make it perfectly circular */
+  object-fit: cover;  /* ensure the image covers the circle nicely */
+}
+
+@media (max-width: 768px) {
+    .card {
+        flex: 1 1 100%; /* Full width on small screens */
+    }
+}
+/* Sidebar profile image */
+.sidebar-profile {
+    width: 100%;
+    padding: 5px; /* space around */
+    text-align: center;
+}
+
+.sidebar-profile .profile-img {
+    width: 150px;          /* adjust size */
+    height: 150px;         /* keep square for circular shape */
+    object-fit: cover;    /* maintain aspect ratio */
+    border-radius: 50%;   /* makes it circular */
+    border: 1px solid #ccc; /* optional border */
+    display: inline-block;
+}
+
+    </style>
+{% endblock %}
+   
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard - Parul University{% endblock %}
+
+{% block content %}
+
+ <div class="d-flex">
+        <!--<div id="contentArea" class="flex-grow-1 d-flex flex-column">
+            <nav id="topbar" class="navbar navbar-expand-lg d-flex px-3 align-items-center justify-content-between shadow-sm">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-dark d-lg-none me-2" type="button" id="sidebarToggleMobile"><i class="bi bi-list"></i></button>
+                    <button class="btn btn-dark d-none d-lg-block" type="button" id="minimizeSidebarBtn"><i class="bi bi-list"></i></button>
+                    <h5 class="mb-0 text-light fw-light ms-3 d-none d-md-block">Faculty Management Information System</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span id="clockDisplay" class="fw-semibold small" aria-live="polite"></span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="profile-name d-none d-sm-block">Hi, <strong>Mr. ARNUB BHUNIA</strong></span>
+                        <img src="data:image/png;base64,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" alt="Staff Profile Image" class="profile-img-sm" />
+                    </div>
+                </div>
+            </nav>-->
+
+            <!-- 
+        <main class="flex-grow-1 d-flex flex-column">
+           
+            <nav id="topbar" class="navbar navbar-expand-lg d-flex px-3 align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <a href="#" class="nav-link px-1" title="Home">
+                        <i class="bi bi-house-fill fs-5"></i>
+                    </a>
+                    <a href="#" class="nav-link px-1" title="Users">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </a>
+                    <a href="#" class="nav-link px-1" title="Search">
+                        <i class="bi bi-search fs-5"></i>
+                    </a>
+                </div>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span id="clockDisplay" class="fw-semibold" aria-live="polite"></span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span>Hi,</span>
+                        <strong>Mr. ARNUBBBB BHUNIA</strong>
+                        <img src="data:image/jpeg;base64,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" alt="arnub" class="rounded-circle" />
+                    </div>
+                </div>
+            </nav>-->
+
+            <!-- Content Area -->
+            <div id="contentArea" class="p-3">
+
+                <div class="first bg-white rounded-0 border-0 p-2 mb-2 shadow-sm" style=" margin-top: -40px; margin-left: -50px; margin-right: -50px;">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h4 class="mb-0">My Dashboard <small class="text-muted">Mr. ARNAB BHUNIA</small></h4>
+                    <button type="button" class="btn btn-info btn-sm" data-bs-toggle="tooltip" data-bs-placement="left"
+                        title="Information about your dashboard" aria-label="Info about dashboard" style="border-radius: 50%;">
+                        <i class="bi bi-info-circle"></i>
+                    </button>
+                </div>
+            </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <!-- Announcements Card -->
+                        <div class="card shadow-sm rounded-0 border-0">
+                            <div class="card-header d-flex align-items-center justify-content-between">
+                                <h6 class="text-success- mb-0">
+                                    <i class="bi bi-bell-fill me-1"></i>ANNOUNCEMENT
+                                </h6>
+                                <ul class="nav nav-tabs card-header-tabs">
+                                    <li class="nav-item">
+                                        <button class="nav-link active" id="notificationTab" data-bs-toggle="tab"
+                                            data-bs-target="#notificationContent" type="button" role="tab" aria-controls="notificationContent" aria-selected="true">
+                                            Notification
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button class="nav-link" id="usefulTabs" data-bs-toggle="tab"
+                                            data-bs-target="#usefulContent" type="button" role="tab" aria-controls="usefulContent" aria-selected="false">
+                                            Useful Website
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-body tab-content p-2">
+                                <div class="tab-pane fade show active" id="notificationContent" role="tabpanel"
+                                    aria-labelledby="notificationTab">
+                                    <div class="card-body">
+                                <div class="alert alert-danger mb-0 rounded-0" role="alert" aria-live="polite" style="padding:10px;">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> No Record Found
+                                </div>
+                            </div>
+                                </div>
+                                <div class="tab-pane fade" id="usefulContent" role="tabpanel" aria-labelledby="usefulTabs">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item"><a href="https://getbootstrap.com" target="_blank" rel="noopener">Bootstrap Official</a></li>
+                                        <li class="list-group-item"><a href="https://www.w3schools.com" target="_blank" rel="noopener">W3Schools</a></li>
+                                        <li class="list-group-item"><a href="https://stackoverflow.com" target="_blank" rel="noopener">Stack Overflow</a></li>
+                                        <li class="list-group-item"><a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a></li>
+
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <a href="#" class="text-decoration-none" id="showMoreAnnouncement" aria-label="Show more announcements">
+                                    Show More <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Attendance Summary -->
+                        <div class="card shadow-sm mt-3 rounded-0 border-0">
+                            <div class="card-header text-success fw-semibold">
+                                <i class="bi bi-calendar-check-fill me-1"></i>ATTENDANCE SUMMARY
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-danger mb-0 rounded-0" role="alert" aria-live="polite" style="padding:10px;">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> No Record Found
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activities -->
+                        <div class="card shadow-sm mt-3 rounded-0 border-0">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="text-success m-0">
+                                    <i class="bi bi-card-list me-1"></i>ACTIVITIES
+                                </h6>
+                                <ul class="nav nav-tabs card-header-tabs">
+                                    <li class="nav-item">
+                                        <button class="nav-link active" type="button" data-day="today" aria-selected="true">
+                                            Today
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button class="nav-link" type="button" data-day="yesterday" aria-selected="false">
+                                            Yesterday
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button class="nav-link" type="button" data-day="tomorrow" aria-selected="false">
+                                            Tomorrow
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-body" id="activitiesBody" aria-live="polite">
+                                <div class="alert alert-danger mb-0 rounded-0" style="padding:10px;">
+                                    <i class="bi bi-exclamation-triangle-fill me-1" ></i> No Scheduled Activities available
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar content -->
+                    <div class="col-lg-4 d-flex flex-column gap-3">
+                        <!-- Profile Card -->
+                        <div class="card shadow-sm text-center p-3 rounded-0 border-0">
+                            <div class="sidebar-profile text-center mb-3">
+    <img src="{{ url_for('static', filename='images/CoE-Logo.jpg') }}" 
+         alt="University Logo" 
+         class="profile-img">
+</div>
+
+                            <h5 class="text-primary mb-0">Mr. ARNAB BHUNIA</h5>
+                            <small class="text-muted mb-3 d-block">INTERN</small>
+                            <div class="d-flex justify-content-between align-items-center small mb-2">
+                                <span>Profile Filled</span>
+                                <span>75.61%</span>
+                            </div>
+                            <div class="progress mb-3" role="progressbar" aria-valuenow="75.61" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: 75.61%;"></div>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm" id="btnProfile" type="button" aria-label="View My Profile">
+                                <i class="bi bi-person-circle me-1"></i> My Profile
+                            </button>
+                        </div>
+
+                        <!-- Pay Slip Card -->
+                        <div class="card shadow-sm p-3 rounded-0 border-0">
+                            <button class="btn btn-primary btn-sm mb-3" id="btnPaySlip" type="button" aria-label="Download Pay Slip">
+                                <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Pay Slip
+                            </button>
+                            <div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+                                <select class="form-select form-select-sm w-auto" id="yearSelect" aria-label="Select Year">
+                                    <option selected>2025</option>
+                                    <option>2024</option>
+                                    <option>2023</option>
+                                    
+                                </select>
+                                <select class="form-select form-select-sm w-auto" id="monthSelect" aria-label="Select Month">
+                                    <option selected disabled>Select Month</option>
+                                    <option>January</option>
+                                    <option>February</option>
+                                    <option>March</option>
+                                    <option>April</option>
+                                    <option>May</option>
+                                    <option>June</option>
+                                    <option>July</option>
+                                    <option>August</option>
+                                    <option>September</option>
+                                    <option>October</option>
+                                    <option>November</option>
+                                    <option>December</option>
+                                </select>
+                                <button class="btn btn-success btn-sm" id="downloadPaySlipBtn" aria-label="Download Selected Pay Slip">Download</button>
+                            </div>
+
+                            <small>Download Form 16 :</small>
+                            <div class="mt-2 d-flex gap-2 flex-wrap align-items-center">
+                                <select class="form-select form-select-sm w-auto" id="form16YearSelect" aria-label="Select Form 16 Year">
+                                    <option selected>2025-26</option>
+                                    <option>2024-25</option>
+                                </select>
+                                <select class="form-select form-select-sm w-auto" id="form16TypeSelect" aria-label="Select Form 16 Format Type">
+                                    <option selected disabled>Select Form 16 Format Type</option>
+                                    <option>Format A</option>
+                                    <option>Format B</option>
+                                </select>
+                                <button class="btn btn-outline-success btn-sm" id="downloadForm16Btn" aria-label="Download Form 16">
+                                    Form 16
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Links Card -->
+                        <div class="card shadow-sm p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="text-success mb-0">
+                                    <i class="bi bi-link-45deg me-1"></i>QUICK LINKS
+                                </h6>
+                                <ul class="nav nav-tabs card-header-tabs">
+                                    <li class="nav-item">
+                                        <button class="nav-link active" id="generalTab" data-bs-toggle="tab"
+                                            data-bs-target="#quickLinksGeneral" type="button" aria-controls="quickLinksGeneral" aria-selected="true">
+                                            General
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button class="nav-link" id="ttmTab" data-bs-toggle="tab" data-bs-target="#quickLinksTTM"
+                                            type="button" aria-controls="quickLinksTTM" aria-selected="false">
+                                            TTM
+                                        </button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button class="nav-link" id="lmsTab" data-bs-toggle="tab" data-bs-target="#quickLinksLMS"
+                                            type="button" aria-controls="quickLinksLMS" aria-selected="false">
+                                            LMS
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="tab-content" style="min-height: 280px; max-height: 280px; overflow-y:auto;">
+                                <div class="tab-pane fade show active" id="quickLinksGeneral" aria-labelledby="generalTab" tabindex="0">
+                                    <ul class="list-group list-group-flush" id="quickLinksList" role="list">
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-calendar-check-fill text-primary"></i> Fill Attendance
+                                            </a>
+                                        </li>
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-arrow-repeat text-secondary"></i> Alter Class
+                                            </a>
+                                        </li>
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-search text-success"></i> Student Detailed View
+                                            </a>
+                                        </li>
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-card-text text-info"></i> Course Profile View
+                                            </a>
+                                        </li>
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-journal-text text-primary"></i> Curriculum Teaching Scheme
+                                            </a>
+                                        </li>
+                                        <li class="list-group-item px-2 py-1">
+                                            <a href="#" class="text-decoration-none d-flex align-items-center gap-2" tabindex="0">
+                                                <i class="bi bi-calendar2-check text-warning"></i> Attendance Muster
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="tab-pane fade" id="quickLinksTTM" aria-labelledby="ttmTab" tabindex="0">
+                                    <p class="text-muted m-0">TTM related quick links will appear here.</p>
+                                </div>
+                                <div class="tab-pane fade" id="quickLinksLMS" aria-labelledby="lmsTab" tabindex="0">
+                                    <p class="text-muted m-0">LMS related quick links will appear here.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    {% endblock %}
+
+  {% block scripts %}
+    <!-- Bootstrap JS Bundle & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            // Clock display updating every second
+            const clockEl = document.getElementById('clockDisplay');
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const seconds = now.getSeconds().toString().padStart(2, '0');
+                clockEl.textContent = `${hours}:${minutes}:${seconds}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Tooltip initialization
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+
+            // Sidebar submenu toggle icons rotate
+            const sidebarLinks = document.querySelectorAll('#sidebar .nav-link[data-bs-toggle="collapse"]');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', e => {
+                    setTimeout(() => {
+                        const icon = link.querySelector('i.bi-chevron-right');
+                        const collapseEl = document.querySelector(link.getAttribute('data-bs-target'));
+                        if (collapseEl.classList.contains('show')) {
+                            icon.classList.remove('bi-chevron-right');
+                            icon.classList.add('bi-chevron-down');
+                        } else {
+                            icon.classList.remove('bi-chevron-down');
+                            icon.classList.add('bi-chevron-right');
+                        }
+                    }, 200);
+                });
+            });
+
+            // Activities tab logic
+            const activityButtons = document.querySelectorAll('.card .card-header ul.nav-tabs .nav-link[data-day]');
+            const activitiesBody = document.getElementById('activitiesBody');
+            const sampleActivities = {
+                today: [
+                    'Team Meeting at 11:00 AM',
+                    'Submit Monthly Report',
+                    'Client Follow-up call at 4:30 PM'
+                ],
+                yesterday: [
+                    'Completed Project Documentation',
+                    'Attended Workshop'
+                ],
+                tomorrow: [
+                    'Strategy Planning Meeting',
+                    'Code Review'
+                ]
+            };
+            activityButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activityButtons.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+                    const day = btn.getAttribute('data-day');
+
+                    const acts = sampleActivities[day] || [];
+                    if (acts.length > 0) {
+                        activitiesBody.innerHTML = '<ul class="list-group list-group-flush">' +
+                            acts.map(item => `<li class="list-group-item py-1 small">${item}</li>`).join('') +
+                            '</ul>';
+                    } else {
+                        activitiesBody.innerHTML = `
+                          <div class="alert alert-danger mb-0" role="alert" aria-live="polite">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> No Scheduled Activities available
+                          </div>`;
+                    }
+                });
+            });
+
+            // Initially trigger "today" activities load
+            activityButtons[0].click();
+
+            // Pay slip download functionality simulation
+            const downloadPaySlipBtn = document.getElementById('downloadPaySlipBtn');
+            downloadPaySlipBtn.addEventListener('click', () => {
+                const year = document.getElementById('yearSelect').value;
+                const month = document.getElementById('monthSelect').value;
+                if (!month || month === "Select Month") {
+                    alert('Please select a month to download the pay slip.');
+                    return;
+                }
+                alert(`Downloading pay slip for ${month}, ${year}`);
+            });
+
+            // Form 16 download
+            const downloadForm16Btn = document.getElementById('downloadForm16Btn');
+            downloadForm16Btn.addEventListener('click', () => {
+                const year = document.getElementById('form16YearSelect').value;
+                const format = document.getElementById('form16TypeSelect').value;
+                if (!format || format === "Select Form 16 Format Type") {
+                    alert('Please select a form 16 format type before downloading.');
+                    return;
+                }
+                alert(`Downloading Form 16 (${format}) for ${year}`);
+            });
+
+            // Pay slip button tooltip on hover
+            const btnPaySlip = document.getElementById('btnPaySlip');
+            let paySlipTooltip = new bootstrap.Tooltip(btnPaySlip, {
+                title: 'Pay Slip',
+                placement: 'left',
+                trigger: 'hover focus'
+            });
+
+            // Show More in Announcement alert - simulate expanding with example text
+            const showMoreAnnouncement = document.getElementById('showMoreAnnouncement');
+            showMoreAnnouncement.addEventListener('click', e => {
+                e.preventDefault();
+                const tabContent = document.getElementById('notificationContent');
+                tabContent.innerHTML = `
+                <div class="alert alert-light small" role="alert">
+                    <ul>
+                        <li>System maintenance scheduled for Sunday 10PM to 12AM.</li>
+                        <li>New HR policies updated, please review before next month.</li>
+                        <li>Annual holiday party on December 15th.</li>
+                    </ul>
+                </div>`;
+                // Hide Show More link
+                showMoreAnnouncement.style.display = 'none';
+            });
+
+            // My Profile button action simulation
+            const btnProfile = document.getElementById('btnProfile');
+            btnProfile.addEventListener('click', () => {
+                alert('Redirecting to your profile page...');
+            });
+
+            // Sidebar search filter
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            const searchInput = document.getElementById('searchMenu');
+
+            searchInput.addEventListener('input', () => {
+                const filter = searchInput.value.toLowerCase();
+                const links = sidebarMenu.querySelectorAll('a.nav-link');
+                links.forEach(link => {
+                    const text = link.textContent.toLowerCase();
+                    if (text.includes(filter)) {
+                        link.style.display = '';
+                        // Show parents as well if filtered submenu is inside
+                        let parent = link.closest('ul');
+                        while (parent && parent.id !== 'sidebarMenu') {
+                            if (parent.classList.contains('collapse')) {
+                                new bootstrap.Collapse(parent, {toggle: true});
+                            }
+                            parent = parent.parentElement.closest('ul');
+                        }
+                    } else {
+                        link.style.display = 'none';
+                    }
+                });
+                // Collapse submenus if nothing visible inside
+                sidebarMenu.querySelectorAll('ul.collapse').forEach(sub => {
+                    const visibleItems = Array.from(sub.children).some(li => li.querySelector('a.nav-link').style.display !== 'none');
+                    if (!visibleItems) {
+                        new bootstrap.Collapse(sub, {toggle: false}).hide();
+                    }
+                });
+            });
+
+            // Sidebar toggle button for small screens
+            const sidebarToggleSmall = document.getElementById('sidebarToggleSmall');
+            const sidebar = document.getElementById('sidebar');
+            sidebarToggleSmall.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+        })();
+    </script>
+{% endblock %}

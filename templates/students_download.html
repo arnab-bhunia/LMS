@@ -1,0 +1,514 @@
+   {% block head %}
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body{
+             background-color: #f6f6f6ff;
+        }
+        .dropdown-menu { max-height: 250px; overflow-y: auto; }
+        .btn-outline-secondary:hover{ background-color: #0a6faaed; }
+        .btn-outline-secondary:active{ background-color: #086194ed; }
+    
+    .custom-icon {
+        margin-right: 5px;
+    }
+    .customm-icon {
+        margin-right: 5px;
+        color:red;
+    }
+    .record-icon {
+        margin-right: 3px;
+        color: #ffb92dff;
+    }
+
+    .filter-container{
+        margin: 10px;
+        padding-top: 20px;
+        margin-bottom: none;
+        padding-left: 30px;
+        padding-right: 30px;
+        padding-bottom: 0.5px;
+    }
+    
+    .result-container{
+        margin: 10px;
+        margin-top: 20px;
+        padding-top: 15px;
+        padding-left: 30px;
+        padding-right: 30px;
+        padding-bottom: 15px;
+    }
+
+    .filter-heading {
+        border-bottom: 1px solid #e4e4e4ff;   
+        padding-bottom: 10px;           
+        margin-bottom: 25px;         
+    }
+
+    .filter-heading h3 {
+        font-size: 1.40rem;
+        font-weight: 600;
+        margin: 0;                  
+        color: #16a085; 
+         font-family: "Nunito Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    .download{
+        border-bottom: 1px solid #dadadaff;
+    }
+.no-results {
+  padding: 10px;
+  border-radius: 0;
+  background-color: #fbdfe2ff;
+  display: flex;
+  align-items: center; 
+}
+.no-results p {
+  margin: 0;           
+  color: red;
+  display: flex;
+  align-items: center; 
+}
+.no-results i {
+  margin-right: 6px;  
+}
+
+.before-results {
+  padding: 10px;
+  border-radius: 0;
+  background-color: #fbdfe2ff;
+  display: flex;
+  align-items: center; 
+}
+.before-results p {
+  margin: 0;           
+  color: red;
+  display: flex;
+  align-items: center; 
+}
+.before-results i {
+  margin-right: 6px;  
+}
+.btn-primary1:active{
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.15);
+    i{
+        color: #c8e2f2ed;
+    }
+}
+
+.btn-success2:active{
+    box-shadow: 1px 1px 6px rgba(0,0,0,0.1);
+    i{
+        color: #696969ff;
+    }
+}
+.excelbutton:active{
+    i{
+        color: #454545ff;
+    }
+}
+
+    </style>
+    {% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Download Students Data{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+    <div class="filter-container bg-white shadow-sm" style="border-radius: 0px;">
+        
+    <div class="filter-heading">
+    <h3><i class="fa fa-cogs font-green-sharp"></i> Select Parameters</h3>
+</div>
+
+<form method="GET" action="{{ url_for('students_download_page') }}" class="mb-4" id="filterForm">
+    <div class="mb-4 d-flex  align-items-center">
+        <div class="flex-grow-2 me-3">
+            <div class="dropdown">
+                <div class="input-group">
+                <span class="input-group-text" style="background-color: #dee2e6; border-radius: 0;"><i class="bi bi-card-heading"></i></span>
+                <button class="btn btn-outline-secondary text-start dropdown-toggle " type="button" id="courseDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 0px; border: 1px solid #ccc; min-width: 250px;">
+                    Select Course / Courses 
+                </button>
+                <ul class="dropdown-menu p-3" aria-labelledby="courseDropdown">
+                    {% for course in courses %}
+                    <li class="form-check">
+                        <input class="form-check-input course-checkbox" type="checkbox" 
+                               value="{{ course }}" id="course-{{ loop.index }}"
+                               {% if course in selected_courses %}checked{% endif %}>
+                        <label class="form-check-label" for="course-{{ loop.index }}">{{ course }}</label>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            </div>
+            <input type="hidden" name="course" id="course_selected">
+        </div>
+
+        <div class="form-check ms-0">
+            <input class="form-check-input" type="checkbox" id="include_deleted_courses" name="include_deleted_courses"
+                   {% if include_deleted_courses %}checked{% endif %}>
+            <label class="form-check-label" for="include_deleted_courses" style="font-family: Times New Roman ">Include Completed / Deleted Courses ?</label>
+        </div>
+    </div>
+
+    <!-- Second Row (Semester + Department side by side) -->
+    <div class="mb-3 d-flex gap-3">
+        <!-- Semester -->
+        <div class="flex-grow-1">
+            <div class="dropdown">
+
+                <div class="input-group">
+                <span class="input-group-text" style="background-color: #dee2e6; border-radius: 0;"><i class="bi bi-bookmarks"></i></span>
+                <button class="btn btn-outline-secondary text-start dropdown-toggle" type="button" id="semesterDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 0px; border: 1px solid #ccc; min-width: 250px;">
+                    Select Semester
+                </button>
+                <ul class="dropdown-menu p-3" aria-labelledby="semesterDropdown">
+                    {% for s in range(1, 9) %}
+                    <li class="form-check">
+                        <input class="form-check-input semester-checkbox" type="checkbox" value="{{ s }}" id="sem{{ s }}"
+                               {% if s|string in selected_semesters %}checked{% endif %}>
+                        <label class="form-check-label" for="sem{{ s }}">Sem {{ s }}</label>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            </div>
+            <input type="hidden" name="semester_selected" id="semester_selected">
+        </div>
+
+        <!-- Department -->
+        <div class="flex-grow-1">
+            <div class="dropdown">
+                
+                <div class="input-group">
+                <span class="input-group-text" style="background-color: #dee2e6; border-radius: 0;"><i class="bi bi-mortarboard"></i></span>
+
+                <button class="btn btn-outline-secondary text-start dropdown-toggle" type="button" id="departmentDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 0px; border: 1px solid #ccc; min-width: 250px;">
+                    Select Department
+                </button>
+                <ul class="dropdown-menu p-3" aria-labelledby="departmentDropdown">
+                    <li>
+                        <strong>Other</strong>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="ALL-MED" id="all-med-dept">
+                            <label class="form-check-label" for="all-med-dept">All Medical Students</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="ALL-ENG" id="all-eng-dept">
+                            <label class="form-check-label" for="all-eng-dept">All Engineering Students</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="ALL-ST" id="all-st-dept">
+                            <label class="form-check-label" for="all-st-dept">All Students</label>
+                        </div>
+                    </li>
+                    <li class="mt-2">
+                        <strong>Engineering</strong>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="CSE" id="cse-dept">
+                            <label class="form-check-label" for="cse-dept">Computer Science & Engineering</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="EE" id="ee-dept">
+                            <label class="form-check-label" for="ee-dept">Electrical Engineering</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="CE" id="ce-dept">
+                            <label class="form-check-label" for="ce-dept">Civil Engineering</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="ME" id="me-dept">
+                            <label class="form-check-label" for="me-dept">Mechanical Engineering</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="BCA" id="bca-dept">
+                            <label class="form-check-label" for="bca-dept">Bachelor of Computer Applications</label>
+                        </div>
+                    </li>
+                    <li class="mt-2">
+                        <strong>Medical</strong>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="MBBS" id="mbbs-dept">
+                            <label class="form-check-label" for="mbbs-dept">MBBS</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="BDS" id="bds-dept">
+                            <label class="form-check-label" for="bds-dept">Dental Surgery</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="BPT" id="bpt-dept">
+                            <label class="form-check-label" for="bpt-dept">Physiotherapy</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="Nursing" id="nursing-dept">
+                            <label class="form-check-label" for="nursing-dept">Nursing</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input department-checkbox" type="checkbox" value="Pharmacy" id="pharmacy-dept">
+                            <label class="form-check-label" for="pharmacy-dept">Pharmacy</label>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <input type="hidden" name="department_selected" id="department_selected">
+        </div>
+    </div>
+</div>
+
+    <!-- Include Deleted below -->
+    <div class="mb-3 form-check" style="border-bottom: 1px solid #dadadaff; padding-bottom: 15px;">
+        <input type="checkbox" name="include_deleted" class="form-check-input" id="includeDeleted"
+               {% if include_deleted %}checked{% endif %}>
+        <label class="form-check-label" for="includeDeleted" style="font-family: Times New Roman">Include Unenrolled Student's Records ?</label>
+    </div>
+
+    <!-- Buttons -->
+    <div class="d-flex main-buttons" style="margin-bottom: -10px;">
+        <button type="submit" name="action" value="apply" class="btn btn-primary btn-primary1" style="background: #107ab7ed;border-radius:0px;border:none;"><i class="bi bi-filter custom-icon"></i>Apply Filter</button>
+        <button type="submit" name="action" value="export" class="btn btn-success btn-success2"style="background-color: #dee2e6; border-radius:0px;margin-left:15px; border:none; color: #3d3d3dff "><i class="bi bi-eye-fill custom-icon"></i>See All</button>
+    </div>
+</form>
+</div>
+
+<!-- Table Preview -->
+
+<div class="result-container bg-white shadow-sm" style="border-radius: 0px;">
+{% if action %}
+    {% if students %}
+    <div class="download d-flex justify-content-between align-items-center mb-2">
+
+    <p><strong style="color: #16a085; font-size: 1.30rem; font-weight: 700;">STUDENTS </strong><i class="bi bi-vinyl record-icon ms-4"></i><strong style="font-weight: 500;">[</strong><strong style="font-weight: 500; color: #ffb420ff;">{{ students|length }}</strong><strong style="font-weight: 500;">]</strong></p>
+    
+    <!-- Download Button -->
+    <form id="download_exportForm" method="POST" style="margin:0;">
+        <input type="hidden" name="download_action" id="download_action" value="export">
+        <input type="hidden" name="download_data" id="download_data">
+        <button type="submit" class="btn d-flex align-items-center excelbutton" id="downloadBtn" title="Download Excel" style="border-radius: 0px; background-color: #ddddddff; box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.12);">
+            <i class="bi bi-file-earmark-arrow-down-fill"></i>
+        </button>
+    </form>
+</div>    
+<div class="table-responsive">
+<table class="table table-striped table-hover table-bordered text-center">
+  <thead class="table-info align-center text center">
+    <tr>
+      {% for header, paths in display_fields %}
+        <th style="background: #daebf8;box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">{{ header }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in students %}
+      <tr>
+        {% for header, key in display_fields %}
+          <td>{{ s.get(key, "") }}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% else %}
+<div class="no-results d-flex align-items-center" style="padding: 10px; background-color: #f6d8dbff; border-radius: 0px; border: 1px solid #ffb8b8ff;">
+  <p class="m-0 d-flex align-items-center text-danger">
+    <i class="bi bi-person-fill-x me-2"></i>
+    No data found for the selected filters.
+  </p>
+</div>
+{% endif %}
+
+{% else %}
+    <div class="before-results d-flex align-items-center" style="padding: 10px; background-color: #f6d8dbff; border-radius: 0px; border: 1px solid #ffb8b8ff;">
+  <p class="m-0 d-flex align-items-center text-danger">
+    <i class="bi bi-person-fill-x me-2"></i>
+   No data to display. Please apply filter or export all.
+  </p>
+</div>
+{% endif %}
+
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const checkboxes = document.querySelectorAll('.course-checkbox');
+    const courseBtn = document.getElementById('courseDropdown');
+    const courseInput = document.getElementById('course_selected');
+
+    // Update button text and hidden input
+    function updateButtonText() {
+        const selected = [];
+        checkboxes.forEach(cb => { 
+            if (cb.checked) selected.push(cb.value); 
+        });
+
+
+        courseBtn.textContent = selected.length 
+            ? selected.map(id => {
+                const label = document.querySelector('label[for="course-' + id + '"]');
+                return label ? label.textContent : id;
+              }).join(', ')
+            : 'Select Course / Courses';
+
+        courseInput.value = selected.join(',');
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateButtonText));
+
+    updateButtonText();
+
+    let initialized = false;
+const includeDeleted = document.getElementById('include_deleted_courses');
+
+if (includeDeleted) {
+    includeDeleted.addEventListener('change', (e) => {
+        if (initialized) {
+            document.getElementById('filterForm').submit();
+        }
+    });
+    initialized = true;
+}
+});
+</script>
+<script>
+    const departmentCheckboxes = document.querySelectorAll('.department-checkbox');
+    const departmentBtn = document.getElementById('departmentDropdown');
+    const departmentInput = document.getElementById('department_selected');
+
+    function updateDepartmentText() {
+        const selected = [];
+        departmentCheckboxes.forEach(cb => {
+            if (cb.checked) selected.push(cb.value);
+        });
+        departmentBtn.textContent = selected.length ? selected.join(', ') : 'Select Department / Departments';
+        departmentInput.value = selected.join(',');
+    }
+
+    departmentCheckboxes.forEach(cb => cb.addEventListener('change', updateDepartmentText));
+    updateDepartmentText();
+</script>
+<script>
+    const semesterCheckboxes = document.querySelectorAll('.semester-checkbox');
+    const semesterBtn = document.getElementById('semesterDropdown');
+    const semesterInput = document.getElementById('semester_selected');
+
+    function updateSemesterText() {
+        const selected = [];
+        semesterCheckboxes.forEach(cb => {
+            if (cb.checked) selected.push(cb.value);
+        });
+        semesterBtn.textContent = selected.length ? selected.join(', ') : 'Select Semester / Semesters';
+        semesterInput.value = selected.join(',');
+    }
+
+    semesterCheckboxes.forEach(cb => cb.addEventListener('change', updateSemesterText));
+    updateSemesterText();
+</script>
+<script>
+function showError(message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed';
+    alertDiv.style.cssText = 'top:20px; right:20px; z-index:9999; min-width:300px;';
+    alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => alertDiv.remove(), 5000);
+}
+
+function showSuccess(message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    alertDiv.style.cssText = 'top:20px; right:20px; z-index:9999; min-width:300px;';
+    alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => alertDiv.remove(), 5000);
+}
+</script>
+<script>
+document.getElementById('filterForm').addEventListener('submit', function(e) {
+    const action = e.submitter ? e.submitter.value : null; // get the clicked button's value
+    if (action !== "apply") return; // only validate for Apply Filter
+
+    const courseInput = document.getElementById('course_selected').value;
+    const semesterInput = document.getElementById('semester_selected').value;
+    const departmentInput = document.getElementById('department_selected').value;
+
+    // Reset previous highlights
+    ['courseDropdown', 'semesterDropdown', 'departmentDropdown'].forEach(id => {
+        document.getElementById(id).style.border = '';
+    });
+
+    const missingFields = [];
+    let firstMissingEl = null;
+
+    if (!courseInput) {
+        missingFields.push("Course/Program");
+        const el = document.getElementById('courseDropdown');
+        el.style.border = '1px solid red';
+        firstMissingEl = firstMissingEl || el;
+    }
+
+    if (!semesterInput) {
+        missingFields.push("Semester");
+        const el = document.getElementById('semesterDropdown');
+        el.style.border = '1px solid red';
+        firstMissingEl = firstMissingEl || el;
+    }
+
+    if (!departmentInput) {
+        missingFields.push("Department");
+        const el = document.getElementById('departmentDropdown');
+        el.style.border = '1px solid red';
+        firstMissingEl = firstMissingEl || el;
+    }
+
+    if (missingFields.length > 0) {
+        e.preventDefault(); // stop form submission
+        showError("Please select: " + missingFields.join(", "));
+        if (firstMissingEl) {
+            firstMissingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Optional: remove red border after 3 seconds
+        setTimeout(() => {
+            ['courseDropdown', 'semesterDropdown', 'departmentDropdown'].forEach(id => {
+                document.getElementById(id).style.border = '';
+            });
+        }, 3000);
+    }
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    {% if error %}
+        showError("{{ error }}");
+    {% endif %}
+});
+</script>
+<script>
+document.getElementById('download_exportForm').addEventListener('submit', function(e) {
+    e.preventDefault(); 
+
+    const studentsData = {{ students | tojson }};
+    const exportFieldsData = {{ export_fields | tojson }};
+
+    document.getElementById('download_data').value = JSON.stringify({
+        students: studentsData,
+        exportFields: exportFieldsData
+    });
+
+    this.submit();
+});
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+.filter-container{
+    background-color: #ffffffff !important;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.ribbon {
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  box-shadow: 4px 2px 7px rgba(0, 0, 0, 0.5) !important;
+}
+.ribbon {
+  --f: .5em; /* control the folded part*/
+  --r: .8em; /* control the ribbon shape */
+
+  
+  position: absolute;
+  left: 20px;
+  top: calc(-1*var(--f));
+  padding: .2em;
+  background: radial-gradient(circle at top left, #2571b3ff 0%, #256fafff 80%);
+  border-left: var(--f) solid #0005;
+  border-bottom: var(--r) solid #0000;
+  clip-path: polygon(var(--f) 0,100% 0,100% calc(100% - var(--r)),calc(50% + var(--f)/2) 100%, var(--f) calc(100% - var(--r)),var(--f) var(--f),0 var(--f));
+}
+.record-icon {
+        margin-right: 3px;
+        color: #ffb92dff;
+    }
+</style>
+
+{% endblock %}
+{% block title %}Re-Enroll Students{% endblock %}
+{% block content %}
+
+<div class="container-fluid mt-3">
+    <div class="filter-container shadow-sm">
+        <div class="heading" style="border-bottom: 1px solid #ccc; padding-bottom:10px; margin-bottom: 20px; color: #16a085; font-size: 22px;">
+            <i class="fa fa-cogs font-green-sharp"></i><strong class="mb-4" > Filter / Search </strong>
+        </div>
+    <!-- Filters and Total Count -->
+    <div class="row mb-3 align-items-end">
+        <div class="col-md-4">
+             <div class="input-group">
+            <span class="input-group-text" style="background-color:#dee2e6; border-radius:0;">
+                <i class="bi bi-book-half"></i>
+            </span>
+            <select id="courseFilter" class="form-select" onchange="applyFilters()" style="border-radius:0px;">
+                <option value="">All Courses</option>
+                {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="input-group">
+            <span class="input-group-text" style="background-color:#dee2e6; border-radius:0;">
+                <i class="bi bi-person-badge"></i>
+            </span>
+            <input type="text" id="enrollmentSearch" class="form-control" placeholder="Enter enrollment number" onkeyup="applyFilters()" style="border-radius:0px;">
+        </div>
+        </div>
+        <div class="col-md-4 text-end">
+           
+        <i class="bi bi-vinyl record-icon ms-4"></i><strong style="font-weight: 500;">[</strong><span id="totalCount" style="font-weight: 500; color: #ffb420ff;">{{ students|length }}</span><strong style="font-weight: 500;">]</strong>
+        
+        </div>
+    </div>
+    </div>
+
+    <div class="card shadow-sm" style="border-radius: 0px; border: none; padding-top:15px;">
+       <div class="ribbon">STUDENTS</div>
+        <div class="card-body">
+            <table class="table table-striped table-hover table-bordered text-center" id="reenrollTable">
+                <thead class="table-info">
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>Contact No (Ind)</th>
+                        <th>Course Title</th>
+                        <th>Enrollment No</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if students %}
+                        {% for student in students %}
+                        <tr data-course-id="{{ student.course_id }}" data-enrollment="{{ student.enrollmentNo }}">
+                            <td>{{ loop.index }}</td>
+                            <td>{{ student.student_name }}</td>
+                             <td>{{ student.contact }}</td>
+                             <td>{{ student.course_title }}</td>
+                            <td>{{ student.enrollmentNo }}</td>
+                            <td>
+                                <!-- Re-enroll button (already there) -->
+                                <button class="btn btn-sm" style="background-color: #16a085; color: white; border-radius: 0px;" onclick="reenrollStudent('{{ student.enrollment_id }}')">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Enroll Again
+                                </button>
+
+                                {% if session.get('role') == 'Principal' %}
+                                 <!-- Principal-only button -->
+                                <button class="btn btn-sm btn-warning ms-1" style="border-radius: 0px;" onclick="viewDeleteDetails('{{ student.enrollment_id }}')">
+                                    <i class="bi bi-info-circle"></i></button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center" style="padding: 10px;">
+                                <div class="no-results d-flex align-items-center justify-content-center" style="padding: 10px; background-color: #f6d8dbff; border-radius: 0px; border: 1px solid #ffb8b8ff;"><i class="bi bi-person-fill-x text-danger me-2"></i>
+                                    <span class="text-danger">No students available for re-enrollment.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Details Modal -->
+<div class="modal fade" id="deleteDetailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-0">
+      <div class="modal-header text-white rounded-0" style=" background-color:#34495e">
+        <h5 class="modal-title">
+          <i class="bi bi-info-circle me-2"></i> Modification Details
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="deleteDetailsContent">
+        <!-- Dynamic content will be injected here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script>
+async function reenrollStudent(enrollmentId) {
+    if(!confirm('Are you sure you want to re-enroll this student?')) return;
+
+    try {
+        const response = await fetch('/api/reenroll', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enrollment_id: enrollmentId })
+        });
+        const data = await response.json();
+        if (data.success) {
+            alert('Student re-enrolled successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Failed to re-enroll student.');
+    }
+}
+
+function applyFilters() {
+    const courseFilter = document.getElementById('courseFilter').value;
+    const enrollmentSearch = document.getElementById('enrollmentSearch').value.trim();
+
+    const rows = document.querySelectorAll('#reenrollTable tbody tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const matchesCourse = !courseFilter || row.dataset.courseId === courseFilter;
+        const matchesEnrollment = !enrollmentSearch || row.dataset.enrollment.includes(enrollmentSearch);
+        const isVisible = matchesCourse && matchesEnrollment;
+
+        row.style.display = isVisible ? '' : 'none';
+        if(isVisible) visibleCount++;
+    });
+
+    document.getElementById('totalCount').textContent = visibleCount;
+}
+</script>
+<script>
+async function viewDeleteDetails(enrollmentId) {
+    try {
+        const response = await fetch(`/api/delete-details/${enrollmentId}`);
+        const data = await response.json();
+
+        if (data.success) {
+    const details = `
+        <div class="mb-3">
+            <label class="form-label fw-bold mb-0">Reason:</label>
+            <input type="text" class="form-control rounded-0 text-muted border-0" style="cursor: none; background-color: #f3f3f3ff" value="${data.reason || 'N/A'}" readonly>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold mb-0">Modified By:</label>
+            <input type="text" class="form-control rounded-0 text-muted border-0" style="cursor: none; background-color: #f3f3f3ff"value="${data.modified_by_name || 'N/A'}" readonly>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold mb-0">Role:</label>
+            <input type="text" class="form-control rounded-0 text-muted border-0" style="cursor: none; background-color: #f3f3f3ff" value="${data.modified_by_role || 'N/A'}" readonly>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold mb-0">Unenroll Date:</label>
+            <input type="text" class="form-control rounded-0 text-muted border-0" style="cursor: none; background-color: #f3f3f3ff" value="${data.deleted_at || 'N/A'}" readonly>
+        </div>
+    `;
+    document.getElementById("deleteDetailsContent").innerHTML = details;
+    const modal = new bootstrap.Modal(document.getElementById('deleteDetailsModal'));
+    modal.show();
+}
+ else {
+            alert('Error: ' + data.error);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Failed to fetch delete details.');
+    }
+}
+
+</script>
+{% endblock %}
+

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | Parul University</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9fafb;
+    }
+    .background-left {
+      background-image: url('https://paruluniversity.ac.in/app/images/post/blog/featured_image/330492Gate%20Picture-2%20(1).jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .error-text {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    .logo-img {
+      max-width: 80px;
+      height: auto;
+      filter: drop-shadow(0 0 1px rgba(0,0,0,0.2));
+    }
+    #dashboard {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1);
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="flex min-h-screen">
+
+  <!-- Left background image section -->
+  <div class="background-left hidden lg:block lg:w-1/2"></div>
+
+  <!-- Right login section -->
+  <div class="flex flex-col justify-center lg:w-1/2 px-8 sm:px-16 py-12 bg-white">
+    <div id="login-section" class="max-w-md w-full mx-auto">
+<div class="flex items-center space-x-4 mb-10">
+  <img src="https://ums.paruluniversity.ac.in/U111/University/University/Logo/UniLogoSquare_1.png" 
+       class="h-9 w-auto" 
+       alt="Parul University" />
+
+</div>
+
+      <form id="login-form" method="POST" action="{{ url_for('login_post') }}" class="space-y-6">
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1" for="role">Role <span class="text-red-600">*</span></label>
+          <div class="flex items-center space-x-6">
+            <label class="inline-flex items-center">
+              <input type="radio" name="role" value="1" checked class="form-radio text-red-600" />
+              <span class="ml-2 select-none">Student</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="radio" name="role" value="2" class="form-radio text-red-600" />
+              <span class="ml-2 select-none">Staff</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="username" class="block text-gray-700 font-semibold mb-1">Username <span class="text-red-600">*</span></label>
+          <input type="number" name="user_id" required placeholder="enrollment No / Staff Code" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-600" />
+          <p id="username-error" class="error-text hidden">Enter Username / Mobile No. / Email</p>
+        </div>
+
+        <div>
+          <label for="password" class="block text-gray-700 font-semibold mb-1">Password <span class="text-red-600">*</span> <span title="Password can be anything to login" class="text-green-600 font-bold inline-block ml-1 cursor-help">i</span></label>
+          <input type="password" type="password" name="password" required placeholder="Password" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-600" />
+          <p id="password-error" class="error-text hidden">Enter Password</p>
+          <label class="inline-flex items-center mt-2 cursor-pointer select-none">
+            <input type="checkbox" id="show-password" class="form-checkbox text-red-600" />
+            <span class="ml-2 text-gray-600">Show Password</span>
+          </label>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded font-semibold transition duration-200 ease-in-out">Login</button>
+          <button type="button" id="forgot-password" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-semibold transition duration-200 ease-in-out">Forgot Password</button>
+        </div>
+
+        <div class="mt-4 text-sm">
+          <a href="#" class="text-blue-600 hover:underline">Passout Student Click Here</a>
+        </div>
+
+       <div class="mt-8">
+  <button type="button" id="google-signin" class="flex items-center border border-gray-300 rounded px-4 py-2 hover:bg-gray-100 transition">
+    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/23764b08-e6af-4b72-8d05-144e1301d5ae.png"
+         alt="Google G logo"
+         class="h-5 w-5 mr-3" />
+    <span class="text-sm font-medium text-gray-700">Sign in with Google</span>
+  </button>
+</div>
+
+
+        <p class="mt-8 text-gray-400 text-center text-xs select-none">Please use Google Chrome for better experience</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Forgot password button alert (dummy)
+    document.getElementById('forgot-password').addEventListener('click', () => {
+      alert('Forgot password flow not implemented.');
+    });
+
+    // Google signin button alert (dummy)
+    document.getElementById('google-signin').addEventListener('click', () => {
+      alert('Google sign-in flow not implemented.');
+    });
+</script>
+
+</body>
+</html>
+

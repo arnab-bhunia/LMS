@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enroll Existing Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        body {
+            background: #f1f1f0ff;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #7aa5c2ff 0%, #e0f0ff 100%);
+            box-shadow: -1px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        #studentResult {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        #enrollStudentBtn {
+            width: 100%;
+        }
+        .mb-3 {
+            padding:10px;
+        }
+        #existingCourseSelect {
+            border-radius: 0 !important;
+            max-width: 745px;
+    }
+#searchStudentUID,
+#searchStudentBtn,
+.input-group-text {
+    border-radius: 0 !important;
+    max-width: 550px;
+}
+.search-container{
+    margin: 20px;
+    border-radius: 0px;
+}
+.custom-icon {
+        color: #276fb7ff; 
+        margin-right: 5px;
+    }
+    .custom-text {
+        color: #0b4178ff; 
+    }
+
+    </style>
+</head>
+<body>
+    {% extends 'base.html' %}
+
+{% block title %}Coordinator Dashboard{% endblock %}
+
+{% block content %}
+<div class="search-container bg-white p-4 shadow-sm">
+<div class="mb-2"style="display: flex; align-items: center; color: #3CB4AC;font-size: 22px; gap: 8px; padding-bottom: 5px; border-bottom:1px solid #edededff">
+  <i class="fa fa-cogs font-green-sharp"></i>
+    <span style="font-size: 20px; font-weight: bold;font-family: Arial, sans-serif;">SEARCH STUDENTS</span>
+</div>
+<!-- Select Course -->
+<div class="mb-3">
+    <select class="form-select" id="existingCourseSelect" required>
+        <option value="">-- Select Course --</option>
+        {% for course in courses %}
+            <option value="{{ course.id }}">{{ course.title }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<!-- Search Student -->
+<div class="mb-2">
+    <div class="input-group">
+        <span class="input-group-text"style="background-color: #dee2e6;">
+            <i class="bi bi-search"></i>
+        </span>
+        <input type="text" id="searchStudentUID" class="form-control" placeholder="Enter Student's UID/Enrollment No" maxlength="15" required>
+        <button type="button" id="searchStudentBtn" class="btn btn-primary"style="margin-left:25px; background: #107fbeed; ">Search</button>
+        <button type="button" id="clearStudentUid" class="btn" style="background-color: #dee2e6; border-radius:0px;margin-left:5px;">Clear</button>
+    </div>
+</div>
+</div>
+
+
+
+<script>
+    document.getElementById("clearStudentUid").addEventListener("click", function () {
+        document.getElementById("searchStudentUID").value = "";
+    });
+</script>
+
+<div id="studentResult" class="card mb-2" style="margin: 20px; border-radius: 0px; border: none; display: block;">
+    <div class="card-body">
+        <div class="mb-2 d-flex align-items-center" style="color: #3CB4AC; font-size: 20px; gap: 8px; border-bottom: 1px solid #e2e2e2; padding-bottom: 8px;">
+            <i class="bi bi-search"></i>
+            <span style="font-size: 20px; font-weight: bold;">SEARCH RESULT</span>
+        </div>
+        <div id="noResultMsg" class="mb-2" style="color: #555; font-weight: 400;">No data. Search for a student above !</div>
+        <div id="studentInfo" style="display: none;">
+            <div class="row mb-2">
+                <div class="col-md-6 "><i class="bi bi-person-lines-fill custom-icon"></i><strong class="custom-text">Name:</strong> <span id="studentName"></span></div>
+                <div class="col-md-6 "><i class="bi bi-envelope-at custom-icon"></i><strong class="custom-text">Email:</strong> <span id="studentEmail"></span></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6"><i class="bi bi-buildings custom-icon"></i><strong class="custom-text">Department:</strong> <span id="studentDept"></span></div>
+                <div class="col-md-6 "><i class="bi bi-mortarboard-fill custom-icon"></i><strong class="custom-text">College:</strong> <span id="studentCollege"></span></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6"><i class="bi bi-phone-flip custom-icon"></i><strong class="custom-text">Contact:</strong> <span id="studentContact"></span></div>
+                <div class="col-md-6 "><i class="bi bi-journal-bookmark-fill custom-icon"></i><strong class="custom-text">Semester:</strong> <span id="studentSemester"></span></div>
+            </div>
+            <button id="enrollStudentBtn" class="btn btn-success mt-3" style="background:#16a085; border-radius:0px;border:none;" disabled><i class="bi bi-person-add"></i>Enroll Student</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.getElementById("clearStudentUid").addEventListener("click", function () {
+    document.getElementById("searchStudentUID").value = "";
+});
+
+// Search Student
+document.getElementById('searchStudentBtn').addEventListener('click', async () => {
+    const uid = document.getElementById('searchStudentUID').value.trim();
+    const courseId = document.getElementById('existingCourseSelect').value;
+
+    // Elements
+    const noResultMsg = document.getElementById('noResultMsg');
+    const studentInfo = document.getElementById('studentInfo');
+    const studentName = document.getElementById('studentName');
+    const studentEmail = document.getElementById('studentEmail');
+    const studentDept = document.getElementById('studentDept');
+    const studentCollege = document.getElementById('studentCollege');
+    const studentContact = document.getElementById('studentContact');
+    const studentSemester = document.getElementById('studentSemester');
+    const enrollBtn = document.getElementById('enrollStudentBtn');
+
+    // Reset borders
+    document.getElementById('searchStudentUID').style.border = "";
+    document.getElementById('existingCourseSelect').style.border = "";
+
+    // Validate input
+    if (!uid) {
+        showError("Please enter Student UID/Enrollment No");
+        document.getElementById('searchStudentUID').style.border = "1px solid red";
+        return;
+    }
+
+    if (!courseId) {
+        showError("Please select a course");
+        document.getElementById('existingCourseSelect').style.border = "1px solid red";
+        return;
+    }
+
+    // Fetch student info
+    try {
+        const res = await fetch(`/api/existing/students/${uid}`);
+        const student = await res.json();
+
+        if (!student || student.status === 'error') {
+            // Student not found
+            noResultMsg.textContent = "No student found";
+            studentInfo.style.display = 'none';
+            return;
+        }
+
+        // Student found → show info
+        noResultMsg.textContent = "";
+        studentInfo.style.display = 'block';
+        studentName.textContent = student.full_name || "N/A";
+        studentEmail.textContent = student.email || "N/A";
+        studentDept.textContent = student.department || "N/A";
+        studentCollege.textContent = student.college_name || "N/A";
+        studentContact.textContent = student.phone || "N/A";
+        studentSemester.textContent = student.semester || "N/A";
+        enrollBtn.disabled = false;
+
+        // Enroll button
+        enrollBtn.onclick = async () => {
+            enrollBtn.disabled = true;
+            try {
+                const enrollRes = await fetch('/api/existing/enrollments/manual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ courseId, studentId: uid })
+                });
+
+                const result = await enrollRes.json();
+
+                if (result.status === "success") {
+                    showSuccess(result.message);
+                } else {
+                    showError(result.message || "Enrollment failed");
+                }
+            } catch (err) {
+                console.error(err);
+                showError("Enrollment request failed");
+            } finally {
+                enrollBtn.disabled = false;
+            }
+        };
+
+    } catch (err) {
+        console.error(err);
+        noResultMsg.textContent = "Error fetching student info";
+        studentInfo.style.display = 'none';
+    }
+});
+
+// Alert functions
+function showAlert(message, type = 'success') {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => alertDiv.remove(), 5000);
+}
+
+function showSuccess(message) { showAlert(message, 'success'); }
+function showError(message) { showAlert(message, 'danger'); }
+</script>
+
+
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,1034 @@
+
+  {% block head %}
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --primary-color: #16a085;
+            --secondary-color: #2c3e50;
+            --topbar-bg: #34495e;
+            --sidebar-bg: #2c3e50;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+    
+        /* Main Content Area */
+        #contentArea {
+            width: 100%;
+            margin-top: -22px;
+            padding: 1rem;
+        }
+
+        .info-card {
+            border-left: 4px solid var(--primary-color);
+            background-color: #fbfcffff;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-color: var(--primary-color) var(--primary-color) #fff;
+            font-weight: 600;
+        }
+
+        .btn-theme {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-theme:hover {
+            background-color: #117a65;
+            border-color: #117a65;
+            color: white;
+        }
+        
+        .modal-header {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        .table-hover>tbody>tr:hover {
+            --bs-table-hover-bg: #e8f8f5;
+        }
+
+        /* Responsive */
+        @media (max-width: 991.98px) {
+            body.sidebar-minimized #sidebar {
+                min-width: 0;
+                max-width: 0;
+            }
+            #sidebar {
+                position: fixed;
+                left: -240px;
+                z-index: 1040;
+            }
+            #sidebar.active {
+                left: 0;
+            }
+        }
+
+.ribbon {
+  font-size: 22px;
+  font-weight: bold;
+  color: #fff;
+   box-shadow: 4px 2px 7px rgba(0, 0, 0, 0.5) !important;
+}
+.ribbon {
+  --f: .5em; 
+  --r: .8em;
+  position: absolute;
+  left: 20px;
+  top: calc(-1*var(--f));
+  padding: .2em;
+  background: radial-gradient(circle at top left, #2571b3ff 0%, #256fafff 80%);
+  border-left: var(--f) solid #0005;
+  border-bottom: var(--r) solid #0000;
+  clip-path: polygon(var(--f) 0,100% 0,100% calc(100% - var(--r)),calc(50% + var(--f)/2) 100%, var(--f) calc(100% - var(--r)),var(--f) var(--f),0 var(--f));
+}
+
+.ribbon2 {
+  border-radius: 0px !important;
+  color: #fff !important;
+  background:radial-gradient(ellipse 0.2em 200% at right,#000a,#0000) border-box, #16a085 padding-box !important;
+  width: fit-content;
+}
+
+.hidden {
+  display: none;
+}
+#courseDetailsBody::-webkit-scrollbar {
+    width: 6px;
+}
+#courseDetailsBody::-webkit-scrollbar-track {
+    background: #ecececff; 
+}
+#courseDetailsBody::-webkit-scrollbar-thumb {
+    background: #6b849cff;
+    border-radius: 10px;
+}
+#courseDetailsBody::-webkit-scrollbar-thumb:hover {
+    background: #6b849cff;
+}
+
+#courseDetailsModal .modal-footer {
+  padding: 0.25rem 0.5rem; 
+  margin-top: 0;            
+  height: auto;   
+  background-color: #bbc1cdff;         
+}
+#courseDetailsModal .modal-footer .btn {
+  padding: 2px 8px;         
+  font-size: 0.85rem;       
+}
+
+#studentCourseFilter {
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+
+
+
+.timeline {
+  position: relative;
+  margin-left: 30px;
+  padding-left: 20px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 30px;
+  padding-left: 25px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #16a085;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px #16a085;
+}
+
+.timeline-item.added::before {
+  background-color: #28a745;
+  box-shadow: 0 0 0 2px #07a42cff;
+}
+
+.timeline-item.updated::before {
+  background-color: #ffc107;
+  box-shadow: 0 0 0 2px #f2b500ff;
+}
+
+.timeline-item h6 {
+  margin-bottom: 5px;
+}
+
+.update-details {
+  background: #fdfdfd;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.update-details .border {
+  transition: all 0.2s ease-in-out;
+}
+
+.update-details .border:hover {
+  background: #f8f9fa;
+  transform: scale(1.02);
+}
+
+
+
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  left: -4px;   /* align with dot center */
+  top: 28px;     /* start just below the dot */
+  width: 1px;
+  height: calc(100% - 1px);
+  background-color: #8eaac7ff;
+  z-index: 0;
+}
+
+.timeline-item:last-child::after {
+  display: none; /* stop at last item */
+}
+
+
+</style>
+
+{% endblock %}
+{% extends 'base.html' %}    
+{% block title %}CoE Coordinator - Parul University{% endblock %}
+
+{% block content %}
+       
+<div class="d-flex" >
+        <div id="contentArea" class="flex-grow-1 d-flex flex-column">
+            <main class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 shadow-sm border-0" 
+     style="background-color: #fcfeffff; margin-left: -45px; margin-right: -44px; margin-top: -12px;">
+    
+    <h1 class="fw-bold" style="margin-left: 20px;padding: 10px; color: #c7c7c7ff;">
+        CoE Dashboard |<span class="fw-light" style=" font-size: 20px;color: #e3e3e3ff;">{{role}}
+    </h1>
+
+    <img src="{{ url_for('static', filename='images/CoE-Logo.jpg') }}" 
+         alt="Dashboard Logo" 
+         style="height: 76px; width: 193px;">
+</div>
+
+
+                <section class="mb-4 d-flex flex-wrap justify-content-center gap-3">
+                    <div class="info-card card p-3 flex-fill text-center shadow-sm rounded-0" style="min-width: 12rem; border-top:none; border-right: none; border-bottom: none;">
+                        <div class="fs-3 mb-2" style="color: var(--primary-color);"><i class="bi bi-book"></i></div>
+                        <h4 id="totalCourses">0</h4>
+                        <p class="mb-0 text-secondary small">Total Courses</p>
+                    </div>
+                    <div class="info-card card p-3 flex-fill text-center shadow-sm rounded-0" style="min-width: 12rem; border-top:none; border-right: none; border-bottom: none;">
+                        <div class="text-success mb-2"><i class="bi bi-people-fill fs-3"></i></div>
+                        <h4 id="totalStudents">0</h4>
+                        <p class="mb-0 text-secondary small">Total Students Enrolled</p>
+                    </div>
+                    <div class="info-card card p-3 flex-fill text-center shadow-sm rounded-0" style="min-width: 12rem; border-top:none; border-right: none; border-bottom: none;">
+                        <div class="text-info mb-2"><i class="bi bi-calendar-event fs-3"></i></div>
+                        <h4 id="totalTrainings">0</h4>
+                        <p class="mb-0 text-secondary small">Scheduled Trainings</p>
+                    </div>
+                    <div class="info-card card p-3 flex-fill text-center shadow-sm rounded-0" style="min-width: 12rem; border-top:none; border-right: none; border-bottom: none;">
+                        <div class="text-warning mb-2"><i class="bi bi-file-earmark-text fs-3"></i></div>
+                        <h4 id="totalExams">0</h4>
+                        <p class="mb-0 text-secondary small">Scheduled Exams</p>
+                    </div>
+                </section>
+
+                <ul class="nav nav-tabs mb-3 justify-content-center" id="adminTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="course-mgmt-tab" data-bs-toggle="tab" data-bs-target="#course-mgmt" type="button" role="tab">Course Management</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="student-list-tab" data-bs-toggle="tab" data-bs-target="#student-list" type="button" role="tab">Registered Students</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="schedule-mgmt-tab" data-bs-toggle="tab" data-bs-target="#schedule-mgmt" type="button" role="tab">Schedules & Exams</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="student-enroll-tab" data-bs-toggle="tab" data-bs-target="#student-enroll" type="button" role="tab">Manual Enrollment</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="adminTabContent">
+                    <div class="tab-pane fade show active" id="course-mgmt" role="tabpanel">
+                        <div class="card shadow-sm">
+                            <div class="card-header position-relative d-flex align-items-center" style="background: linear-gradient(135deg, #daebf8ff 0%,  #daebf8ff 100%); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">
+                            <h5 class="mb-0 ribbon">Manage Courses</h5>
+                            <button id="addCourseBtn" class="btn ms-auto ribbon2"><i class="bi bi-plus-circle me-1"></i> Add New Course</button>
+                    </div>
+
+                            <div class="card-body">
+    <div class="d-flex justify-content-end mb-3 gap-2">
+
+    <!-- 🔍 Search by Title -->
+    <div class="input-group" style="max-width: 280px;">
+        <input type="text" id="courseSearchTitle" class="form-control form-control-sm rounded-0" placeholder="Search by Course Title...">
+        <button class="btn btn-sm btn-outline-secondary rounded-0 border-0" type="button" style="background-color:#dee2e6; margin-right:10px;">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+
+    <!-- 🔍 Search by ID -->
+    <div class="input-group" style="max-width: 280px;">
+        <input type="text" id="courseSearchId" class="form-control form-control-sm rounded-0" placeholder="Search by Course ID...">
+        <button class="btn btn-sm btn-outline-secondary rounded-0 border-0" type="button"style="background-color:#dee2e6;">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+
+</div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle text-center table-bordered">
+                                        <thead class="table-info">
+                                            <tr>
+                                                <th>Course Title</th>
+                                                <th>Course ID</th>
+                                                <th>Duration</th>
+                                                <th>Price</th>
+                                                <th>Enrollments</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="courseTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="student-list" role="tabpanel">
+                        <div class="card shadow-sm">
+                            <div class="card-header position-relative d-flex justify-content-between align-items-center"style="background: linear-gradient(135deg, #daebf8ff 0%,  #daebf8ff 100%); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">
+                                <h5 class="mb-0 ribbon">Enrolled Student List</h5>
+                                <button id="downloadstudentsBtn" class="btn ms-auto ribbon2"><i class="bi bi-view-stacked me-1"></i> View</button>
+                            </div>
+                            <div class="card-body">
+<div class="d-flex flex-wrap justify-content-end mb-3 gap-2">
+    <!-- Search by Name -->
+    <div class="input-group" style="max-width: 250px;">
+        <input type="text" id="studentSearchName" class="form-control form-control-sm rounded-0" placeholder="Search by Student name...">
+        <button class="btn btn-sm btn-outline-secondary rounded-0 border-0" id="searchByNameBtn" style="background-color:#dee2e6; margin-right:10px;">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+
+    <!-- Search by Enrollment No -->
+    <div class="input-group" style="max-width: 250px;">
+        <input type="text" id="studentSearchEnroll" class="form-control form-control-sm rounded-0" placeholder="Search by Enrollment no...">
+        <button class="btn btn-sm btn-outline-secondary rounded-0 border-0" id="searchByEnrollBtn" style="background-color:#dee2e6;">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+
+    <!-- Filter by Course -->
+    <div class="input-group" style="max-width: 250px; margin-left:10px;">
+        <select id="studentCourseFilter" class="form-select form-select-sm rounded-0">
+            <option value="">All Courses</option>
+        </select>
+        <button class="btn btn-sm btn-outline-secondary rounded-0 border-0" id="filterByCourseBtn" style="background-color:#dee2e6;">
+            <i class="bi bi-funnel"></i>
+        </button>
+    </div>
+</div>
+                                <div class="table-responsive">
+                                    <table class="table table-striped align-middle text-center table-bordered">
+                                        <thead class="table-info">
+                                            <tr>
+                                                <th>Student Name</th>
+                                                <th>Enrollment No.</th>
+                                                <th>Email</th>
+                                                <th>Course Enrolled</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="studentTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="schedule-mgmt" role="tabpanel">
+                        <div class="row g-4">
+                            <div class="col-lg-12">
+                                <div class="card shadow-sm">
+                                    <div class="card-header position-relative d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #daebf8ff 0%,  #daebf8ff 100%); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">
+                                        <h5 class="mb-0 ribbon">Training Schedules</h5>
+                                        <button id="addTrainingBtn" class="btn ms-auto ribbon2"><i class="bi bi-plus-circle me-1"></i> Schedule Training</button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped align-middle text-center table-bordered">
+                                                <thead class="table-info">
+                                                    <tr>
+                                                        <th>Course</th>
+                                                        <th>Topic</th>
+                                                        <th>Date</th>
+                                                        <th>Time</th>
+                                                        <th>Instructor</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="trainingTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="card shadow-sm">
+                                    <div class="card-header position-relative d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #daebf8ff 0%,  #daebf8ff 100%); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">
+                                        <h5 class="mb-0 ribbon">Exam Schedules</h5>
+                                        <button id="addExamBtn" class="btn ms-auto ribbon2"><i class="bi bi-plus-circle me-1"></i> Schedule Exam</button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped align-middle text-center table-bordered">
+                                                <thead class="table-info">
+                                                    <tr>
+                                                        <th>Course</th>
+                                                        <th>Exam Title</th>
+                                                        <th>Date</th>
+                                                        <th>Time</th>
+                                                        <th>Type</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="examTableBody"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="student-enroll" role="tabpanel">
+    <div class="card shadow-sm">
+        <div class="card-header position-relative d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #daebf8ff 0%,  #daebf8ff 100%); box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.25);">
+            <h5 class="mb-0 ribbon">Enroll a Student Manually</h5>
+            <button id="addexistingstudentBtn" class="btn ms-auto ribbon2"><i class="bi bi-person-plus me-1"></i> Add Existing Students</button>
+        </div>
+        <div class="card-body">
+            <form id="enrollStudentForm" class="row g-3">
+                
+                <!-- Student Name -->
+                <div class="col-md-6">
+                    <label for="studentName" class="form-label">Student Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="studentName" placeholder="Full name" required>
+                </div>
+
+                <!-- Enrollment Number -->
+                <div class="col-md-6">
+                    <label for="enrollmentNumber" class="form-label">Enrollment No. <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="enrollmentNumber" required>
+                </div>
+
+                <!-- Semester Dropdown -->
+                <div class="col-md-6">
+                    <label for="studentSemester" class="form-label">Semester <span class="text-danger">*</span></label>
+                    <select class="form-select" id="studentSemester" required>
+                        <option value="" disabled selected>Select Semester</option>
+                        <option value="1">1 Semester</option>
+                        <option value="2">2 Semester</option>
+                        <option value="3">3 Semester</option>
+                        <option value="4">4 Semester</option>
+                        <option value="5">5 Semester</option>
+                        <option value="6">6 Semester</option>
+                        <option value="7">7 Semester</option>
+                        <option value="8">8 Semester</option>
+                    </select>
+                </div>
+
+                <!-- Contact Details (Indian Mobile Number Only) -->
+                <div class="col-md-6">
+                    <label for="studentContact" class="form-label">Contact Details <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control" id="studentContact"
+                        maxlength="10" pattern="[6-9]{1}[0-9]{9}"
+                        title="Please enter a valid Indian mobile number"
+                        placeholder="Enter 10-digit Indian mobile number" required>
+                </div>
+
+                <!-- College Email -->
+                <div class="col-md-6">
+                    <label for="studentEmail" class="form-label">College Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="studentEmail" required>
+                </div>
+
+                <!-- Gender Dropdown -->
+                <div class="col-md-6">
+                    <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                    <select class="form-select" id="gender" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Department Dropdown -->
+                <div class="col-md-6">
+                    <label for="department" class="form-label">Department <span class="text-danger">*</span></label>
+                    <select class="form-select" id="department" required>
+                        <option value="" disabled selected>Select Department</option>
+                        <optgroup label="Engineering">
+                            <option value="CSE">Computer Science & Engineering</option>
+                            <option value="EE">Electrical Engineering</option>
+                            <option value="CE">Civil Engineering</option>
+                            <option value="ME">Mechanical Engineering</option>
+                            <option value="BCA">Bachelor of Computer Applications</option>
+                        </optgroup>
+                        <optgroup label="Medical">
+                            <option value="MBBS">MBBS</option>
+                            <option value="BDS">Dental Surgery</option>
+                            <option value="BPT">Physiotherapy</option>
+                            <option value="Nursing">Nursing</option>
+                            <option value="Pharmacy">Pharmacy</option>
+                        </optgroup>
+                        <optgroup label="Other">
+                            <option value="other">Other</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- College Name -->
+                <div class="col-md-6">
+                    <label for="college_name" class="form-label">College Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="college_name" required>
+                </div>
+
+                <!-- Course Selection -->
+                <div class="col-md-6">
+                    <label for="courseSelect" class="form-label">Select Course <span class="text-danger">*</span></label>
+                    <select id="courseSelect" class="form-select" required></select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-theme">
+                        <i class="bi bi-person-plus-fill me-1"></i> Enroll Student
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="courseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="courseForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="courseModalLabel">Add New Course</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="courseId">
+<div class="mb-3">
+    <small id="courseLastUpdated" class="text-muted"></small>
+</div>
+                    <!-- Row 1: Title & Category -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="courseTitle" class="form-label">Course Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="courseTitle" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="courseCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="courseCategory" required>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="courseDescription" class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="courseDescription" rows="2" required></textarea>
+                    </div>
+
+                    <!-- Row 2: Duration & Price -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="courseDuration" class="form-label">Duration <span class="text-danger">*</span></label>
+                            <select class="form-select" id="courseDuration" required>
+                                <option value="" disabled selected>Select duration</option>
+                                <option value="1">1 month</option>
+                                <option value="2">2 months</option>
+                                <option value="3">3 months</option>
+                                <option value="4">4 months</option>
+                                <option value="5">5 months</option>
+                                <option value="6">6 months</option>
+                                <option value="7">7 months</option>
+                                <option value="8">8 months</option>
+                                <option value="9">9 months</option>
+                                <option value="10">10 months</option>
+                                <option value="11">11 months</option>
+                                <option value="12">12 months</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="coursePrice" class="form-label">Price (₹) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="coursePrice" min="0" required>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="isFreeCourse">
+                                <label class="form-check-label" for="isFreeCourse">Free Course</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Dates -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="courseStartDate" class="form-label">Course Start Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="courseStartDate" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="registrationEndDate" class="form-label">Registration End Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="registrationEndDate" required>
+                        </div>
+                    </div>
+
+                    <!-- Department Dropdown (Searchable) -->
+                    <div class="mb-3">
+                        <label for="eligiblecourseDepartment" class="form-label">Department <span class="text-danger">*</span></label>
+                        <select class="form-select selectpicker" id="eligiblecourseDepartment" data-live-search="true" required>
+                            <option value="" disabled selected>Select Department</option>
+                             <optgroup label="Other">
+                                <option value="ALL-MED">All Medical Students</option>
+                                <option value="ALL-ENG">All Engineering Students</option>
+                                <option value="ALL-ST">All Students</option>
+                            </optgroup>
+                            <optgroup label="Engineering">
+                                <option value="CSE">Computer Science & Engineering</option>
+                                <option value="EE">Electrical Engineering</option>
+                                <option value="CE">Civil Engineering</option>
+                                <option value="ME">Mechanical Engineering</option>
+                                <option value="BCA">Bachelor of Computer Applications</option>
+                            </optgroup>
+                            <optgroup label="Medical">
+                                <option value="MBBS">MBBS</option>
+                                <option value="BDS">Dental Surgery</option>
+                                <option value="BPT">Physiotherapy</option>
+                                <option value="Nursing">Nursing</option>
+                                <option value="Pharmacy">Pharmacy</option>
+                            </optgroup>
+                        
+                        </select>
+                    </div>
+
+                    <!-- Eligible Semesters -->
+                    <div class="mb-3">
+                        <label class="form-label">Eligible Semester(s) <span class="text-danger">*</span></label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="semAll" value="ALL">
+                                <label class="form-check-label" for="semAll">All Semesters</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem1" value="1">
+                                <label class="form-check-label" for="sem1">Semester 1</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem2" value="2">
+                                <label class="form-check-label" for="sem2">Semester 2</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem3" value="3">
+                                <label class="form-check-label" for="sem3">Semester 3</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem4" value="4">
+                                <label class="form-check-label" for="sem4">Semester 4</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem5" value="5">
+                                <label class="form-check-label" for="sem5">Semester 5</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem6" value="6">
+                                <label class="form-check-label" for="sem6">Semester 6</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem7" value="7">
+                                <label class="form-check-label" for="sem7">Semester 7</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input sem-checkbox" type="checkbox" id="sem8" value="8">
+                                <label class="form-check-label" for="sem8">Semester 8</label>
+                            </div>
+                        </div>
+
+                        <select id="eligibleSemesters" multiple hidden></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="maxEnrollment" class="form-label">Maximum Student Enrollment <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="maxEnrollment" min="1" required>
+                    </div>
+
+                    <!-- Send Email on Update -->
+                    <div class="form-check mb-3" id="sendEmailWrapper" style="display:none;">
+                        <input class="form-check-input" type="checkbox" id="sendEmailOnUpdate">
+                        <label class="form-check-label text-danger" for="sendEmailOnUpdate">
+                            Send email to enrolled students about this update
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-theme">Save Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+    <div class="modal fade" id="trainingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="trainingForm">
+                    <div class="modal-header"><h5 class="modal-title" id="trainingModalLabel">Schedule New Training</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <input type="hidden" id="trainingId">
+                        <div class="mb-3"><label for="trainingCourseSelect" class="form-label">Course</label><select id="trainingCourseSelect" class="form-select" required></select></div>
+                        <div class="mb-3"><label for="trainingTopic" class="form-label">Topic / Module</label><input type="text" class="form-control" id="trainingTopic" required></div>
+                        <div class="mb-3"><label for="trainingInstructor" class="form-label">Instructor</label><input type="text" class="form-control" id="trainingInstructor" required></div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label for="trainingDate" class="form-label">Date</label><input type="date" class="form-control" id="trainingDate" required></div>
+                            <div class="col-md-6 mb-3"><label for="trainingTime" class="form-label">Time</label><input type="time" class="form-control" id="trainingTime" required></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-theme">Save Schedule</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="examModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg"><!-- wider modal -->
+    <div class="modal-content">
+      <form id="examForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="examModalLabel">Schedule New Exam</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="examId">
+
+          <!-- Row: Course + Exam Title -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="examCourseSelect" class="form-label">Course <span class="text-danger">*</span></label>
+              <select id="examCourseSelect" class="form-select" required></select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="examTitle" class="form-label">Exam Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="examTitle" placeholder="e.g., Mid-Term Exam" required>
+            </div>
+          </div>
+
+          <!-- Row: Type + Mode -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="examType" class="form-label">Exam Type <span class="text-danger">*</span></label>
+              <select id="examType" class="form-select" required>
+                <option value="Mock">Mock Test</option>
+                <option value="Mid-Term">Mid-Term</option>
+                <option value="Final">Final Exam</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="examMode" class="form-label">Exam Mode <span class="text-danger">*</span></label>
+              <select id="examMode" class="form-select" required>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row: Date + Time -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="examDate" class="form-label">Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="examDate" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="examTime" class="form-label">Time <span class="text-danger">*</span></label>
+              <input type="time" class="form-control" id="examTime" required>
+            </div>
+          </div>
+
+          <!-- Row: Duration + Total Marks + Passing Marks -->
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="examDuration" class="form-label">Duration (minutes) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="examDuration" min="10" step="5" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="totalMarks" class="form-label">Total Marks <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="totalMarks" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="passingMarks" class="form-label">Passing Marks <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="passingMarks" required>
+            </div>
+          </div>
+
+          <!-- Exam URL -->
+<div class="row">
+  <div class="col-md-12 mb-3">
+    <label for="examUrl" class="form-label">Exam URL (optional)</label>
+    <input type="url" class="form-control" id="examUrl" placeholder="Enter Exam URL">
+  </div>
+</div>
+
+<!-- Special Instructions -->
+<div class="row">
+  <div class="col-md-12 mb-3">
+    <label for="examInstructions" class="form-label">Special Instructions (optional)</label>
+    <textarea class="form-control" id="examInstructions" rows="2" placeholder="Enter rules or instructions"></textarea>
+  </div>
+</div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-theme">Save Exam</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- Student Unenroll Modal -->
+<div class="modal fade" id="studentDeleteModal" tabindex="-1" aria-labelledby="studentDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="studentDeleteModalLabel">Unenroll Student</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <p id="studentDeleteInfo" class="mb-3 text-muted"></p>
+        
+        <div class="mb-3">
+         <label for="studentDeleteReason" class="form-label fw-bold">Reason for unenroll <span style="color:red;">*</span></label>
+          <textarea id="studentDeleteReason" class="form-control"></textarea>
+          <small id="wordCount" class="form-text text-muted">0 / 100 words</small>
+        </div>
+      </div>
+      
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary rounded-0 border-0" data-bs-dismiss="modal" id="cancelStudentDeleteBtn" style="background: #c1c6cbff; box-shadow: 1px 2px 6px #ccc; margin-right: 5px;">Cancel</button>
+        <button type="button" class="btn btn-danger rounded-0 border-0" id="confirmStudentDeleteBtn" style="box-shadow: 1px 2px 6px #ccc">Unenroll</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Course Delete Modal -->
+<div class="modal fade" id="courseDeleteModal" tabindex="-1" aria-labelledby="courseDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="courseDeleteModalLabel">Delete Course</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <p id="courseDeleteInfo" class="mb-3 text-muted"></p>
+        
+        <div class="mb-3">
+          <label for="courseDeleteReason" class="form-label fw-bold">
+            Reason for deletion <span style="color:red;">*</span>
+          </label>
+          <textarea id="courseDeleteReason" class="form-control"></textarea>
+          <small id="courseWordCount" class="form-text text-muted">0 / 100 words</small>
+          <label class="form-text" style="color: red; font-family: Arial, sans-serif; font-size: 0.8rem;">
+  Deleting this course will also unenroll all students registered in this course, and remove all exams & trainings scheduled for it.
+</label>
+
+        </div>
+      </div>
+      
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary rounded-0 border-0" 
+                data-bs-dismiss="modal" id="cancelCourseDeleteBtn" 
+                style="background: #c1c6cbff; box-shadow: 1px 2px 6px #ccc; margin-right: 5px;">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger rounded-0 border-0" 
+                id="confirmCourseDeleteBtn" style="box-shadow: 1px 2px 6px #ccc">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="courseDetailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="courseDetailsLabel" class="modal-title">Course Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" id="courseDetailsBody">
+        
+            <!-- Filled dynamically -->
+       
+      </div>
+
+      <div class="modal-footer">
+        <button id="downloadPdfBtn" class="btn btn-sm  rounded-0" style="color:white; background-color:red;">
+          <i class="bi bi-file-earmark-pdf-fill"></i> Download
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ✅ Course History Modal -->
+<div class="modal fade" id="courseHistoryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content rounded-3">
+      <div class="modal-header text-white" style="background-color: #2c3e50;">
+        <h5 class="modal-title"><i class="bi bi-clock-history"></i> Course History</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="courseHistoryTimeline" class="timeline">
+             
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+{% endblock %}
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+              
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        $('.selectpicker').selectpicker();
+    });
+
+    document.getElementById('addexistingstudentBtn').addEventListener('click', () => {
+    window.location.href = '/existing-student';
+});
+
+</script>
+<script>
+function updateEligibleSemesters() {
+    const selected = [];
+    if ($('#semAll').is(':checked')) {
+    
+        $('.sem-checkbox').not('#semAll').prop('checked', true);
+        selected.push('ALL');
+    } else {
+        $('.sem-checkbox:checked').not('#semAll').each(function() {
+            selected.push($(this).val());
+        });
+    }
+
+    const $select = $('#eligibleSemesters');
+    $select.empty();
+    selected.forEach(val => {
+        $select.append(`<option value="${val}" selected>${val}</option>`);
+    });
+}
+
+$('#semAll').on('change', function() {
+    updateEligibleSemesters();
+});
+
+$('.sem-checkbox').not('#semAll').on('change', function() {
+    const allChecked = $('.sem-checkbox').not('#semAll').length === $('.sem-checkbox:checked').not('#semAll').length;
+    $('#semAll').prop('checked', allChecked);
+    updateEligibleSemesters();
+});
+
+updateEligibleSemesters();
+</script>
+
+<script>
+
+  document.getElementById("downloadstudentsBtn").addEventListener("click", function () {
+    window.location.href = "/students/download-page";
+  });
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const searchTitleInput = document.getElementById("courseSearchTitle");
+    const searchIdInput = document.getElementById("courseSearchId");
+
+    if (searchTitleInput) {
+        searchTitleInput.addEventListener("input", renderCourses);
+    }
+
+    if (searchIdInput) {
+        searchIdInput.addEventListener("input", renderCourses);
+    }
+});
+</script>
+<script src="{{ url_for('static', filename='js/coeCoordinator.js') }}"></script>
+<script src="{{ url_for('static', filename='js/coeCoordinatorExtra.js') }}"></script>
+ {% endblock %}
